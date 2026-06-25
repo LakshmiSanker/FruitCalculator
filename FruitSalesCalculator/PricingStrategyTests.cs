@@ -1,4 +1,5 @@
 ﻿
+using Lakshmi_FruitSalesCalculator.Discount;
 using Lakshmi_FruitSalesCalculator.Domain;
 using Lakshmi_FruitSalesCalculator.Pricing;
 
@@ -11,9 +12,10 @@ public class PricingStrategyTests
     {
         // Arrange
         var apple = new Fruit(
-            "Apple",
-            2m,
-            new PerKgPricing());
+    "Apple",
+    2m,
+    new PerKgPricing(),
+    new NoDiscountStrategy());
 
         // Act
         var result = apple.CalculatePrice(3);
@@ -27,9 +29,10 @@ public class PricingStrategyTests
     {
         // Arrange
         var banana = new Fruit(
-            "Banana",
-            0.3m,
-            new PerItemPricing());
+    "Banana",
+    0.3m,
+    new PerItemPricing(),
+    new NoDiscountStrategy());
 
         // Act
         var result = banana.CalculatePrice(10);
@@ -43,11 +46,12 @@ public class PricingStrategyTests
     {
         // Arrange
         var cherry = new Fruit(
-            "Cherry",
-            5m,
-            new DiscountPerKgPricing(
-                2,
-                0.10m));
+     "Cherry",
+     5m,
+     new PerKgPricing(),
+     new PercentageDiscountStrategy(
+         threshold: 2,
+         percentage: 0.10m));
 
         // Act
         var result = cherry.CalculatePrice(3);

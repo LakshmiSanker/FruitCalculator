@@ -1,4 +1,5 @@
-﻿using Lakshmi_FruitSalesCalculator.Domain;
+﻿using Lakshmi_FruitSalesCalculator.Discount;
+using Lakshmi_FruitSalesCalculator.Domain;
 using Lakshmi_FruitSalesCalculator.Pricing;
 using System;
 using System.Collections.Generic;
@@ -15,7 +16,8 @@ namespace Lakshmi_FruitSalesCalculator.Factory
             return new Fruit(
                 "Apple",
                 2.00m,
-                new PerKgPricing());
+                new PerKgPricing(),
+                new NoDiscountStrategy());
         }
 
         public static Fruit CreateBanana()
@@ -23,7 +25,8 @@ namespace Lakshmi_FruitSalesCalculator.Factory
             return new Fruit(
                 "Banana",
                 0.30m,
-                new PerItemPricing());
+                new PerItemPricing(),
+                new NoDiscountStrategy());
         }
 
         public static Fruit CreateCherry()
@@ -31,9 +34,10 @@ namespace Lakshmi_FruitSalesCalculator.Factory
             return new Fruit(
                 "Cherry",
                 5.00m,
-                new DiscountPerKgPricing(
-                    2,
-                    0.10m));
+                new PerKgPricing(),
+                new PercentageDiscountStrategy(
+                    threshold: 2,
+                    percentage: 0.10m));
         }
     }
 }

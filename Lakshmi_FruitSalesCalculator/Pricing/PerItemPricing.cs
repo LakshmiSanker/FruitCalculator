@@ -15,5 +15,9 @@ namespace Lakshmi_FruitSalesCalculator.Pricing
         {
             return basePrice * quantity;
         }
+        public string GetDescription(decimal basePrice)
+        {
+            return $"${basePrice:F2} per kg";
+        }
     }
 }

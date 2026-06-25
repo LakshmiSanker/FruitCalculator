@@ -1,39 +1,64 @@
-﻿
-using Lakshmi_FruitSalesCalculator.Domain;
-using Lakshmi_FruitSalesCalculator.Factory;
+﻿using Lakshmi_FruitSalesCalculator.Domain;
 using Lakshmi_FruitSalesCalculator.Services;
+using Lakshmi_FruitSalesCalculator.Services.IServices;
+using Microsoft.Extensions.DependencyInjection;
+
+var services = new ServiceCollection();
+
+services.AddSingleton<IOrderCalculator, OrderCalculator>();
+services.AddSingleton<IFruitCatalog, FruitCatalog>();
+
+var serviceProvider = services.BuildServiceProvider();
+
+var calculator =
+    serviceProvider.GetRequiredService<IOrderCalculator>();
+
+var fruitCatalogService =
+    serviceProvider.GetRequiredService<IFruitCatalog>();
+
+var fruitCatalog =
+    fruitCatalogService.GetFruits();
 
 var order = new Order();
 
-Console.WriteLine("==================================");
-Console.WriteLine(" Fruit Sales Calculator");
-Console.WriteLine("==================================");
-
 Console.WriteLine("Available Fruits");
-Console.WriteLine("1. Apple ($2.00 per kg)");
-Console.WriteLine("2. Banana ($0.30 per item)");
-Console.WriteLine("3. Cherry ($5.00 per kg, 10% discount over 2kg)");
+
+foreach (var fruit in fruitCatalog)
+{
+    Console.WriteLine(
+        $"{fruit.Key}. {fruit.Value.DisplayInfo}");
+}
+
 Console.WriteLine();
 
-Console.Write("How many different fruit orders? ");
+Console.Write("How many items do you want to order? ");
 
-if (!int.TryParse(Console.ReadLine(), out int numberOfOrders))
+if (!int.TryParse(Console.ReadLine(), out int itemCount))
 {
     Console.WriteLine("Invalid input");
     return;
 }
 
-for (int i = 0; i < numberOfOrders; i++)
+for (int i = 0; i < itemCount; i++)
 {
-    Console.WriteLine();
-    Console.Write($"Select fruit (1-3) for item {i + 1}: ");
+    Console.Write("Select fruit(1-3): ");
 
     if (!int.TryParse(Console.ReadLine(), out int fruitChoice))
     {
-        Console.WriteLine("Invalid fruit selection");
+        Console.WriteLine("Invalid fruit");
         i--;
         continue;
     }
+
+    if (!fruitCatalog.TryGetValue(
+            fruitChoice,
+            out var fruit))
+    {
+        Console.WriteLine("Fruit not found");
+        i--;
+        continue;
+    }
+
     if (fruitChoice == 1)
     {
         Console.Write("Enter quantity/weight of Apple: ");
@@ -42,57 +67,28 @@ for (int i = 0; i < numberOfOrders; i++)
     {
         Console.Write("Enter quantity/weight of Banana: ");
     }
-    else {
+    else
+    {
         Console.Write("Enter quantity/weight of Cherry: ");
     }
 
-
-    if (!decimal.TryParse(Console.ReadLine(), out decimal quantity))
+    if (!decimal.TryParse(
+            Console.ReadLine(),
+            out decimal quantity))
     {
         Console.WriteLine("Invalid quantity");
         i--;
         continue;
     }
 
-    Fruit fruit;
-
-    switch (fruitChoice)
-    {
-        case 1:
-            fruit = FruitFactory.CreateApple();
-            break;
-
-        case 2:
-            fruit = FruitFactory.CreateBanana();
-            break;
-
-        case 3:
-            fruit = FruitFactory.CreateCherry();
-            break;
-
-        default:
-            Console.WriteLine("Fruit not found");
-            i--;
-            continue;
-    }
-
-    order.Items.Add(new OrderItem(fruit, quantity));
+    order.Items.Add(
+        new OrderItem(
+            fruit,
+            quantity));
 }
 
-var calculator = new OrderCalculator();
-var total = calculator.CalculateTotal(order);
+var total =
+    calculator.CalculateTotal(order);
 
 Console.WriteLine();
-Console.WriteLine("Order Summary");
-Console.WriteLine("------------------------------------");
-
-foreach (var item in order.Items)
-{
-    var cost = item.Fruit.CalculatePrice(item.Quantity);
-
-    Console.WriteLine(
-        $"{item.Fruit.Name,-10} Qty:{item.Quantity,-5} Cost:${cost:F2}");
-}
-
-Console.WriteLine("------------------------------------");
-Console.WriteLine($"Total Cost: ${total:F2}");
+Console.WriteLine($"Total Cost = ${total:F2}");

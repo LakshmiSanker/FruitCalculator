@@ -9,5 +9,6 @@ namespace Lakshmi_FruitSalesCalculator.Pricing.Interface
     public interface IPricing
     {
         decimal CalculatePrice(decimal basePrice, decimal quantity);
+        string GetDescription(decimal basePrice);
     }
 }
