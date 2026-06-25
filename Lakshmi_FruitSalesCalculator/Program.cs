@@ -4,12 +4,13 @@ using Lakshmi_FruitSalesCalculator.Services.IServices;
 using Microsoft.Extensions.DependencyInjection;
 
 var services = new ServiceCollection();
-
+//Dependency Injection
 services.AddSingleton<IOrderCalculator, OrderCalculator>();
 services.AddSingleton<IFruitCatalog, FruitCatalog>();
 
 var serviceProvider = services.BuildServiceProvider();
 
+// Get the required services from the service provider
 var calculator =
     serviceProvider.GetRequiredService<IOrderCalculator>();
 
@@ -18,7 +19,7 @@ var fruitCatalogService =
 
 var fruitCatalog =
     fruitCatalogService.GetFruits();
-
+// Create an order
 var order = new Order();
 
 Console.WriteLine("Available Fruits");
@@ -80,13 +81,13 @@ for (int i = 0; i < itemCount; i++)
         i--;
         continue;
     }
-
+    // Add the selected fruit and quantity to the order
     order.Items.Add(
         new OrderItem(
             fruit,
             quantity));
 }
-
+// Calculate the total cost of the order
 var total =
     calculator.CalculateTotal(order);
 
