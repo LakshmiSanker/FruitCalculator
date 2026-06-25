@@ -60,18 +60,7 @@ for (int i = 0; i < itemCount; i++)
         continue;
     }
 
-    if (fruitChoice == 1)
-    {
-        Console.Write("Enter quantity/weight of Apple: ");
-    }
-    else if (fruitChoice == 2)
-    {
-        Console.Write("Enter quantity/weight of Banana: ");
-    }
-    else
-    {
-        Console.Write("Enter quantity/weight of Cherry: ");
-    }
+    Console.Write($"Enter quantity/weight of {fruit.Name}: ");
 
     if (!decimal.TryParse(
             Console.ReadLine(),
